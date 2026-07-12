@@ -17,7 +17,7 @@ final class ArticleController extends AbstractController
     #[Route('', name: 'api_article_index', methods: ['GET'])]
     public function index(ArticleRepository $articleRepository): JsonResponse
     {
-        return $this->json($articleRepository->findAll(), context: ['groups' => ['article:read']]);
+        return $this->json($articleRepository->findNotDeleted(), context: ['groups' => ['article:read']]);
     }
 
     #[Route('', name: 'api_article_new', methods: ['POST'])]
@@ -42,12 +42,20 @@ final class ArticleController extends AbstractController
     #[Route('/{id}', name: 'api_article_show', methods: ['GET'])]
     public function show(Article $article): JsonResponse
     {
+        if ($article->isDeleted()) {
+            return $this->json(null, Response::HTTP_NOT_FOUND);
+        }
+
         return $this->json($article, context: ['groups' => ['article:read']]);
     }
 
     #[Route('/{id}', name: 'api_article_edit', methods: ['PUT'])]
     public function edit(Request $request, Article $article, ArticleRepository $articleRepository, ValidatorInterface $validator): JsonResponse
     {
+        if ($article->isDeleted()) {
+            return $this->json(null, Response::HTTP_NOT_FOUND);
+        }
+
         $payload = json_decode($request->getContent(), true);
 
         $article->setTitle($payload['title'] ?? $article->getTitle());
@@ -66,7 +74,8 @@ final class ArticleController extends AbstractController
     #[Route('/{id}', name: 'api_article_delete', methods: ['DELETE'])]
     public function delete(Article $article, ArticleRepository $articleRepository): JsonResponse
     {
-        $articleRepository->remove($article, true);
+        $article->softDelete();
+        $articleRepository->flush();
 
         return $this->json(null, Response::HTTP_NO_CONTENT);
     }

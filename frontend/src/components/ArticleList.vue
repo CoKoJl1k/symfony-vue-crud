@@ -4,6 +4,7 @@ import { getArticles, deleteArticle } from '../api/article'
 
 const emit = defineEmits(['new', 'edit'])
 
+/** @type {import('vue').Ref<import('../types').Article[]>} */
 const articles = ref([])
 const loading = ref(true)
 const error = ref(null)
@@ -39,6 +40,7 @@ async function onDelete(id) {
         <tr>
           <th>ID</th>
           <th>Title</th>
+          <th>Content</th>
           <th>Created</th>
           <th>Actions</th>
         </tr>
@@ -47,6 +49,7 @@ async function onDelete(id) {
         <tr v-for="article in articles" :key="article.id">
           <td>{{ article.id }}</td>
           <td>{{ article.title }}</td>
+          <td>{{ article.content }}</td>
           <td>{{ article.createdAt }}</td>
           <td>
             <a @click="emit('edit', article)" style="margin-right: 0.5rem;">Edit</a>

@@ -37,6 +37,19 @@ services:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
       - .:/app
 
+  consumer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+    depends_on:
+      database:
+        condition: service_healthy
+    command: ["php", "bin/console", "messenger:consume", "scheduler_default"]
+
   frontend:
     build:
       context: ./frontend

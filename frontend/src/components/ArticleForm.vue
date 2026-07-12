@@ -1,8 +1,10 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { createArticle, updateArticle } from '../api/article'
+import '../types'
 
 const props = defineProps({
+  /** @type {import('../types').Article | null} */
   article: Object
 })
 
